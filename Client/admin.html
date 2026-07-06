@@ -1,0 +1,256 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Admin Dashboard — Funny Survey 💜</title>
+
+<style>
+:root{
+    --purple-deep:#1a0b2e;
+    --purple-mid:#3b1868;
+    --gold:#ffd57e;
+    --gold-soft:#f6c453;
+    --glass-bg:rgba(255,255,255,.07);
+    --glass-border:rgba(255,255,255,.16);
+}
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    min-height:100vh;
+    padding:32px 18px;
+    font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;
+    background:radial-gradient(circle at 30% 10%,var(--purple-mid),var(--purple-deep) 75%);
+    color:#f5eefe;
+}
+
+.container{
+    max-width:1000px;
+    margin:auto;
+}
+
+h1{
+    text-align:center;
+    font-size:1.9rem;
+    margin-bottom:4px;
+    background:linear-gradient(90deg,var(--gold),#fff,var(--gold-soft));
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+}
+
+.subtitle{
+    text-align:center;
+    color:#d8c6f5;
+    margin-bottom:25px;
+}
+
+.badge-wrap{
+    text-align:center;
+    margin-bottom:20px;
+}
+
+.count-badge{
+    display:inline-block;
+    padding:6px 14px;
+    border-radius:20px;
+    background:rgba(255,213,126,.15);
+    color:var(--gold-soft);
+    font-size:.85rem;
+}
+
+.table-wrapper{
+    background:var(--glass-bg);
+    border:1px solid var(--glass-border);
+    border-radius:18px;
+    overflow-x:auto;
+    backdrop-filter:blur(14px);
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    min-width:700px;
+}
+
+thead th{
+    padding:16px;
+    text-align:left;
+    background:rgba(255,213,126,.12);
+    color:var(--gold-soft);
+    border-bottom:1px solid var(--glass-border);
+}
+
+tbody td{
+    padding:14px 16px;
+    border-bottom:1px solid rgba(255,255,255,.08);
+}
+
+tbody tr:hover{
+    background:rgba(255,255,255,.05);
+}
+
+.answer-yes{
+    color:#ff8fc7;
+    font-weight:bold;
+}
+
+.answer-no{
+    color:#b9a4dd;
+    font-weight:bold;
+}
+
+.empty-state{
+    padding:50px;
+    text-align:center;
+    color:#b9a4dd;
+}
+
+.loading{
+    padding:40px;
+    text-align:center;
+}
+
+@media(max-width:600px){
+
+    h1{
+        font-size:1.5rem;
+    }
+
+    thead th,
+    tbody td{
+        font-size:.8rem;
+        padding:10px;
+    }
+
+}
+</style>
+
+</head>
+<body>
+
+<div class="container">
+
+    <h1>Admin Dashboard 💜</h1>
+
+    <p class="subtitle">
+        All Funny Survey responses, most recent first
+    </p>
+
+    <div class="badge-wrap">
+        <span class="count-badge" id="responseCount">
+            Loading...
+        </span>
+    </div>
+
+    <div class="table-wrapper">
+
+        <div id="content" class="loading">
+            Loading responses...
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+async function loadResponses(){
+
+    const content=document.getElementById("content");
+    const badge=document.getElementById("responseCount");
+
+    try{
+
+        // Same Express server
+        const response=await fetch("http://localhost:3000/admin");
+
+        if(!response.ok){
+            throw new Error("Failed to fetch responses");
+        }
+
+        const responses=await response.json();
+
+        badge.textContent=`${responses.length} response${responses.length!==1?"s":""}`;
+
+        if(responses.length===0){
+
+            content.innerHTML=`
+                <div class="empty-state">
+                    No responses yet. Check back once people start filling out the survey! 💜
+                </div>
+            `;
+
+            return;
+
+        }
+
+        let rows="";
+
+        responses.forEach(r=>{
+
+            rows+=`
+                <tr>
+                    <td>${r.name}</td>
+                    <td>${r.nickname}</td>
+                    <td>${r.dob}</td>
+                    <td class="${r.answer.toUpperCase().includes("YES") ? "answer-yes" : "answer-no"}">
+                        ${r.answer}
+                    </td>
+                    <td>${r.timestamp}</td>
+                </tr>
+            `;
+
+        });
+
+        content.innerHTML=`
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Nickname</th>
+                        <th>Date of Birth</th>
+                        <th>Answer</th>
+                        <th>Timestamp</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    ${rows}
+                </tbody>
+
+            </table>
+        `;
+
+    }
+
+    catch(error){
+
+        console.error(error);
+
+        badge.textContent="Error";
+
+        content.innerHTML=`
+            <div class="empty-state">
+                Failed to load responses from the server.
+            </div>
+        `;
+
+    }
+
+}
+
+loadResponses();
+
+</script>
+
+</body>
+</html>
+```

@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Funny Survey 💜</title>
+<style>
+  /* ---------- Base / Theme ---------- */
+  :root {
+    --purple-deep: #1a0b2e;
+    --purple-mid: #3b1868;
+    --purple-glow: #7b2ff7;
+    --gold: #ffd57e;
+    --gold-soft: #f6c453;
+    --glass-bg: rgba(255, 255, 255, 0.08);
+    --glass-border: rgba(255, 255, 255, 0.18);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: radial-gradient(circle at 20% 20%, var(--purple-mid), var(--purple-deep) 70%);
+    overflow-x: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    position: relative;
+  }
+
+  /* ---------- Floating hearts background ---------- */
+  .heart {
+    position: fixed;
+    bottom: -10%;
+    font-size: 24px;
+    color: var(--gold-soft);
+    opacity: 0.7;
+    animation: floatUp linear infinite;
+    pointer-events: none;
+    z-index: 0;
+    user-select: none;
+  }
+
+  @keyframes floatUp {
+    0%   { transform: translateY(0) rotate(0deg); opacity: 0; }
+    10%  { opacity: 0.8; }
+    100% { transform: translateY(-110vh) rotate(360deg); opacity: 0; }
+  }
+
+  /* ---------- Sparkles ---------- */
+  .sparkle {
+    position: fixed;
+    width: 4px;
+    height: 4px;
+    background: var(--gold);
+    border-radius: 50%;
+    box-shadow: 0 0 8px 2px var(--gold);
+    animation: twinkle ease-in-out infinite;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  @keyframes twinkle {
+    0%, 100% { opacity: 0; transform: scale(0.5); }
+    50% { opacity: 1; transform: scale(1.4); }
+  }
+
+  /* ---------- Glassmorphism Card ---------- */
+  .card {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 440px;
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border-radius: 24px;
+    padding: 36px 30px;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.45), inset 0 0 40px rgba(123,47,247,0.08);
+    color: #f5eefe;
+    min-height: 420px;
+    overflow: hidden; /* keeps the runaway NO button inside the card */
+  }
+
+  h1 {
+    text-align: center;
+    font-size: 1.6rem;
+    margin-bottom: 6px;
+    background: linear-gradient(90deg, var(--gold), #fff, var(--gold-soft));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  p.subtitle {
+    text-align: center;
+    font-size: 0.9rem;
+    color: #d8c6f5;
+    margin-bottom: 26px;
+  }
+
+  /* ---------- Form Fields ---------- */
+  label {
+    display: block;
+    font-size: 0.85rem;
+    margin-bottom: 6px;
+    color: var(--gold-soft);
+    letter-spacing: 0.3px;
+  }
+
+  input[type="text"],
+  input[type="date"] {
+    width: 100%;
+    padding: 12px 14px;
+    margin-bottom: 18px;
+    border-radius: 12px;
+    border: 1px solid var(--glass-border);
+    background: rgba(255,255,255,0.06);
+    color: #fff;
+    font-size: 0.95rem;
+    outline: none;
+    transition: all 0.25s ease;
+  }
+
+  input[type="text"]::placeholder { color: #b9a4dd; }
+
+  input[type="text"]:focus,
+  input[type="date"]:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(255,213,126,0.2);
+    background: rgba(255,255,255,0.1);
+  }
+
+  /* Style the date picker icon for dark backgrounds */
+  input[type="date"]::-webkit-calendar-picker-indicator {
+    filter: invert(1);
+    cursor: pointer;
+  }
+
+  /* ---------- Buttons ---------- */
+  .btn {
+    display: block;
+    width: 100%;
+    padding: 13px;
+    border: none;
+    border-radius: 14px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--gold), var(--gold-soft));
+    color: #2a123f;
+    box-shadow: 0 6px 18px rgba(255,213,126,0.35);
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px rgba(255,213,126,0.45);
+  }
+
+  /* ---------- Question Step ---------- */
+  #question-step {
+    display: none;
+    text-align: center;
+    position: relative;
+    min-height: 300px;
+  }
+
+  #question-step h2 {
+    font-size: 1.3rem;
+    margin-bottom: 40px;
+    color: #fff;
+    line-height: 1.4;
+  }
+
+  .yes-btn {
+    position: relative;
+    z-index: 3;
+    background: linear-gradient(135deg, #ff6fb0, #c04ef7);
+    color: #fff;
+    width: 60%;
+    margin: 0 auto 20px auto;
+    box-shadow: 0 6px 18px rgba(192,78,247,0.4);
+  }
+
+  .yes-btn:hover {
+    transform: translateY(-2px) scale(1.03);
+    box-shadow: 0 10px 24px rgba(192,78,247,0.55);
+  }
+
+  /* The runaway NO button: absolutely positioned so it can move freely */
+  .no-btn {
+    position: absolute;
+    z-index: 3;
+    padding: 13px 26px;
+    border: none;
+    border-radius: 14px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    background: rgba(255,255,255,0.12);
+    color: #fff;
+    border: 1px solid var(--glass-border);
+    transition: top 0.25s ease, left 0.25s ease;
+    top: 190px;
+    left: 30%;
+  }
+
+  .hidden { display: none !important; }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 480px) {
+    .card { padding: 26px 18px; }
+    h1 { font-size: 1.35rem; }
+    #question-step { min-height: 260px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Background hearts + sparkles get injected by JS below -->
+
+<div class="card">
+  <!-- ================= STEP 1: Details form ================= -->
+  <div id="details-step">
+    <h1>Funny Survey 💜</h1>
+    <p class="subtitle">Tell us a little about yourself first...</p>
+
+    <form id="detailsForm">
+      <label for="name">Name</label>
+      <input type="text" id="name" name="name" placeholder="Your full name" required />
+
+      <label for="nickname">Nickname</label>
+      <input type="text" id="nickname" name="nickname" placeholder="What do friends call you?" required />
+
+      <label for="dob">Date of Birth</label>
+      <input type="date" id="dob" name="dob" required />
+
+      <button type="submit" class="btn btn-primary">Continue</button>
+    </form>
+  </div>
+
+  <!-- ================= STEP 2: The real question 😏 ================= -->
+  <div id="question-step">
+    <h2>Would you like to go on a date with Ibrah? ❤️</h2>
+
+    <!-- Hidden form that actually gets submitted to Flask -->
+    <form id="finalForm" action="http://localhost:3000/submit" method="POST">
+      <input type="hidden" name="name" id="hidden-name" />
+      <input type="hidden" name="nickname" id="hidden-nickname" />
+      <input type="hidden" name="dob" id="hidden-dob" />
+      <input type="hidden" name="answer" id="hidden-answer" />
+
+      <button type="submit" class="yes-btn btn" id="yesBtn">YES ❤️</button>
+    </form>
+
+    <!-- The NO button lives outside the form so it never accidentally submits -->
+    <button type="button" class="no-btn" id="noBtn">NO 😜</button>
+  </div>
+</div>
+
+<script>
+  /* =========================================================
+     1) Floating hearts + sparkles background animation
+  ========================================================= */
+  const heartEmojis = ["💜", "💛", "❤️", "✨"];
+
+  function spawnHeart() {
+    const heart = document.createElement("div");
+    heart.className = "heart";
+    heart.textContent = heartEmojis[Math.floor(Math.random() * heartEmojis.length)];
+    heart.style.left = Math.random() * 100 + "vw";
+    heart.style.fontSize = (14 + Math.random() * 18) + "px";
+    const duration = 8 + Math.random() * 8;
+    heart.style.animationDuration = duration + "s";
+    document.body.appendChild(heart);
+    setTimeout(() => heart.remove(), duration * 1000);
+  }
+  setInterval(spawnHeart, 600);
+
+  function spawnSparkle() {
+    const sparkle = document.createElement("div");
+    sparkle.className = "sparkle";
+    sparkle.style.left = Math.random() * 100 + "vw";
+    sparkle.style.top = Math.random() * 100 + "vh";
+    const duration = 1.5 + Math.random() * 2;
+    sparkle.style.animationDuration = duration + "s";
+    document.body.appendChild(sparkle);
+    setTimeout(() => sparkle.remove(), duration * 1000 + 200);
+  }
+  setInterval(spawnSparkle, 300);
+
+  /* =========================================================
+     2) Step 1 -> Step 2 transition
+  ========================================================= */
+  const detailsStep = document.getElementById("details-step");
+  const questionStep = document.getElementById("question-step");
+  const detailsForm = document.getElementById("detailsForm");
+
+  detailsForm.addEventListener("submit", function (e) {
+    e.preventDefault();
+
+    // Copy the entered values into the hidden fields of the final form.
+    document.getElementById("hidden-name").value = document.getElementById("name").value;
+    document.getElementById("hidden-nickname").value = document.getElementById("nickname").value;
+    document.getElementById("hidden-dob").value = document.getElementById("dob").value;
+
+    // Swap views.
+    detailsStep.style.display = "none";
+    questionStep.style.display = "block";
+  });
+
+  /* =========================================================
+     3) YES button: sets answer + submits the real form
+  ========================================================= */
+  const yesBtn = document.getElementById("yesBtn");
+  const finalForm = document.getElementById("finalForm");
+
+  finalForm.addEventListener("submit", function () {
+    document.getElementById("hidden-answer").value = "YES ❤️";
+    // Form submits normally to /submit after this.
+  });
+
+  /* =========================================================
+     4) NO button: runs away whenever the mouse gets close
+  ========================================================= */
+  const noBtn = document.getElementById("noBtn");
+  const card = document.querySelector(".card");
+
+  function moveNoButtonRandomly() {
+    const cardRect = card.getBoundingClientRect();
+    const btnWidth = noBtn.offsetWidth || 100;
+    const btnHeight = noBtn.offsetHeight || 44;
+
+    // Keep some padding so the button stays fully inside the card.
+    const padding = 16;
+    const maxX = cardRect.width - btnWidth - padding;
+    const maxY = cardRect.height - btnHeight - padding;
+
+    const newX = Math.max(padding, Math.random() * maxX);
+    const newY = Math.max(padding, Math.random() * maxY);
+
+    noBtn.style.left = newX + "px";
+    noBtn.style.top = newY + "px";
+  }
+
+  // Track mouse movement over the whole card; if the cursor gets close
+  // to the NO button's current position, teleport it elsewhere.
+  card.addEventListener("mousemove", function (e) {
+    if (questionStep.style.display !== "block") return;
+
+    const btnRect = noBtn.getBoundingClientRect();
+    const btnCenterX = btnRect.left + btnRect.width / 2;
+    const btnCenterY = btnRect.top + btnRect.height / 2;
+
+    const distance = Math.hypot(e.clientX - btnCenterX, e.clientY - btnCenterY);
+
+    const dangerZone = 80; // pixels — how close before it flees
+    if (distance < dangerZone) {
+      moveNoButtonRandomly();
+    }
+  });
+
+  // Also dodge on touch devices when tapped near it.
+  noBtn.addEventListener("touchstart", function (e) {
+    e.preventDefault();
+    moveNoButtonRandomly();
+  });
+
+  // Also dodge if somehow clicked/hovered directly.
+  noBtn.addEventListener("mouseenter", moveNoButtonRandomly);
+
+  // Give it an initial random position once the question is shown.
+  const observer = new MutationObserver(() => {
+    if (questionStep.style.display === "block") {
+      moveNoButtonRandomly();
+    }
+  });
+  observer.observe(questionStep, { attributes: true, attributeFilter: ["style"] });
+</script>
+
+</body>
+</html>
